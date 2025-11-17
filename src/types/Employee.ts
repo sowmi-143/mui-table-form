@@ -11,4 +11,8 @@ export interface Employee {
   Address: string;
   EmployeeId: string;
   Status: string;
+  ResumeUrl?:string;
+  CertificateUrl?:string;
+  AvatarUrl?: string;
+  Bio?: string;
 }

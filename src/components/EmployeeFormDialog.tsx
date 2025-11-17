@@ -1,141 +1,143 @@
 import {
-  Dialog, DialogTitle, DialogContent, TextField, MenuItem, Button, Grid, Snackbar, Alert,
+  Dialog, DialogTitle, DialogContent, DialogActions,
+  Button, TextField, MenuItem, Stack
 } from '@mui/material';
 import { useState, useEffect } from 'react';
 import type { Employee } from '../types/Employee';
 
-const initialForm: Employee = {
-  Name: '', Email: '', Phone: '', DOB: '', Gender: '',
-  Department: '', Designation: '', JoiningDate: '',
-  Location: '', Address: '', EmployeeId: '', Status: ''
-};
-
-const genders = ['Male', 'Female', 'Other'];
-const statuses = ['Active', 'Onboarding', 'Inactive'];
-
 interface Props {
   open: boolean;
   onClose: () => void;
-  onSave: (data: Employee) => void;
-  initialData: Employee | null;
+  onSave: (employee: Employee) => void;
+  employee?: Employee | null;
 }
 
-export default function EmployeeFormDialog({ open, onClose, onSave, initialData }: Props) {
-  const [form, setForm] = useState<Employee>(initialForm);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [showSuccess, setShowSuccess] = useState(false);
+export default function EmployeeFormDialog({ open, onClose, onSave, employee }: Props) {
+  const [form, setForm] = useState<Employee>({
+    EmployeeId: '',
+    Name: '',
+    Email: '',
+    Phone: '',
+    DOB: '',
+    Gender: '',
+    Bio: '',
+    Department: '',
+    Designation: '',
+    JoiningDate: '',
+    Address: '',
+    Location: '',
+    Status: 'Active',
+    AvatarUrl: '',
+    ResumeUrl: '',
+    CertificateUrl: ''
+  });
 
   useEffect(() => {
-    setForm(initialData || initialForm);
-    setErrors({});
-  }, [initialData]);
+    if (employee) {
+      setForm(employee);
+    } else {
+      setForm({
+        EmployeeId: '',
+        Name: '',
+        Email: '',
+        Phone: '',
+        DOB: '',
+        Gender: '',
+        Bio: '',
+        Department: '',
+        Designation: '',
+        JoiningDate: '',
+        Address: '',
+        Location: '',
+        Status: 'Active',
+        AvatarUrl: '',
+        ResumeUrl: '',
+        CertificateUrl: ''
+      });
+    }
+  }, [employee]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    if (name === "Phone") {
-      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
-      setForm({ ...form, [name]: digitsOnly });
-    } else {
-      setForm({ ...form, [name]: value });
-    }
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const validate = () => {
-    const tempErrors: { [key: string]: string } = {};
-    if (!form.Name.trim()) tempErrors.Name = "Required field*";
-    if (!form.EmployeeId.trim()) tempErrors.EmployeeId = "Employee ID required*";
-    if (!form.Email.trim()) tempErrors.Email = "Email required*";
-    if (!form.DOB) tempErrors.DOB = "DOB required*";
-    if (!form.JoiningDate) tempErrors.JoiningDate = "Required field*";
-    if (!form.Department.trim()) tempErrors.Department = "Required field*";
-    if (!form.Gender) tempErrors.Gender = "Required field*";
-    if (!/^\d{10}$/.test(form.Phone)) tempErrors.Phone = "Phone no required*";
-    setErrors(tempErrors);
-    return Object.keys(tempErrors).length === 0;
+  // ✅ Handle file uploads (convert to local URL for preview)
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, files } = e.target;
+    if (files && files[0]) {
+      const fileUrl = URL.createObjectURL(files[0]);
+      setForm({ ...form, [name]: fileUrl });
+    }
   };
 
   const handleSubmit = () => {
-    if (validate()) {
-      onSave(form);
-      setShowSuccess(true);
-      onClose();
-    }
+    onSave(form);
+    onClose();
   };
 
   return (
-    <>
-      <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-        <DialogTitle>{initialData ? 'Edit Employee' : 'Add Employee'}</DialogTitle>
-        <DialogContent>
-          <Grid container spacing={2} sx={{ mt: 1 }} >
-            <Grid >
-              <TextField fullWidth label="Name" name="Name" value={form.Name} onChange={handleChange}
-                error={!!errors.Name} helperText={errors.Name} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Email" name="Email" type="email" value={form.Email} onChange={handleChange}
-                error={!!errors.Email} helperText={errors.Email}/>
-            </Grid>
-            <Grid>
-              <TextField fullWidth label="Phone" name="Phone" type="tel" value={form.Phone} onChange={handleChange}
-                error={!!errors.Phone} helperText={errors.Phone} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Date of Birth" name="DOB" type="date" value={form.DOB} onChange={handleChange}
-                InputLabelProps={{ shrink: true }} error={!!errors.DOB} helperText={errors.DOB} />
-            </Grid>
-            <Grid >
-              <TextField select fullWidth label="Gender" name="Gender" value={form.Gender} onChange={handleChange}
-                error={!!errors.Gender} helperText={errors.Gender}>
-                {genders.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-            <Grid>
-              <TextField fullWidth label="Department" name="Department" value={form.Department} onChange={handleChange}
-                error={!!errors.Department} helperText={errors.Department} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Designation" name="Designation" value={form.Designation} onChange={handleChange}/>
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Joining Date" name="JoiningDate" type="date" value={form.JoiningDate} onChange={handleChange}
-                InputLabelProps={{ shrink: true }} error={!!errors.JoiningDate} helperText={errors.JoiningDate} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth multiline rows={3} label="Address" name="Address" value={form.Address} onChange={handleChange} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Location" name="Location" value={form.Location} onChange={handleChange} />
-            </Grid>
-            <Grid >
-              <TextField fullWidth label="Employee ID" name="EmployeeId" value={form.EmployeeId} onChange={handleChange}
-                error={!!errors.EmployeeId} helperText={errors.EmployeeId} />
-            </Grid>
-            <Grid>
-              <TextField select fullWidth label="Status" name="Status" value={form.Status} onChange={handleChange}>
-                {statuses.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-          </Grid>
-          <Button onClick={handleSubmit} variant="contained" sx={{ mt: 3 }}>
-            Save
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+      <DialogTitle>{employee ? 'Edit Employee' : 'Add Employee'}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} mt={1}>
+          <TextField
+            name="EmployeeId"
+            label="Employee ID"
+            value={form.EmployeeId}
+            onChange={handleChange}
+            fullWidth
+            
+          />
+          <TextField name="Name" label="Name" value={form.Name} onChange={handleChange} fullWidth />
+          <TextField name="Email" label="Email" value={form.Email} onChange={handleChange} fullWidth />
+          <TextField name="Phone" label="Phone" value={form.Phone} onChange={handleChange} fullWidth />
+          <TextField name="DOB" label="Date of Birth" type="date" value={form.DOB} onChange={handleChange} fullWidth InputLabelProps={{ shrink: true }} />
+          <TextField name="Gender" label="Gender" value={form.Gender} onChange={handleChange} fullWidth />
+          <TextField name="Bio" label="Bio" value={form.Bio} onChange={handleChange} fullWidth multiline />
+          <TextField name="Department" label="Department" value={form.Department} onChange={handleChange} fullWidth />
+          <TextField name="Designation" label="Designation" value={form.Designation} onChange={handleChange} fullWidth />
+          <TextField name="JoiningDate" label="Joining Date" type="date" value={form.JoiningDate} onChange={handleChange} fullWidth InputLabelProps={{ shrink: true }} />
+          <TextField name="Address" label="Address" value={form.Address} onChange={handleChange} fullWidth multiline />
+          <TextField name="Location" label="Location" value={form.Location} onChange={handleChange} fullWidth />
+          <TextField
+            name="Status"
+            label="Status"
+            select
+            value={form.Status}
+            onChange={handleChange}
+            fullWidth
+          >
+            <MenuItem value="Active">Active</MenuItem>
+            <MenuItem value="Onboarding">Onboarding</MenuItem>
+            <MenuItem value="Inactive">Inactive</MenuItem>
+          </TextField>
+
+          {/* ✅ File Uploads */}
+          <Button variant="outlined" component="label">
+            Upload Avatar
+            <input type="file" hidden name="AvatarUrl" accept="image/*" onChange={handleFileUpload} />
           </Button>
-        </DialogContent>
-      </Dialog>
-      <Snackbar
-        open={showSuccess}
-        autoHideDuration={3000}
-        onClose={() => setShowSuccess(false)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert severity="success" sx={{ width: '100%' }} onClose={() => setShowSuccess(false)}>
-          Employee form saved successfully!
-        </Alert>
-      </Snackbar>
-    </>
+          {form.AvatarUrl && <img src={form.AvatarUrl} alt="avatar preview" width={60} style={{ borderRadius: '50%' }} />}
+
+          <Button variant="outlined" component="label">
+            Upload Resume
+            <input type="file" hidden name="ResumeUrl" accept=".pdf,.doc,.docx" onChange={handleFileUpload} />
+          </Button>
+          {form.ResumeUrl && <a href={form.ResumeUrl} target="_blank" rel="noopener noreferrer">View Resume</a>}
+
+          <Button variant="outlined" component="label">
+            Upload Certificate
+            <input type="file" hidden name="CertificateUrl" accept=".pdf,.jpg,.png" onChange={handleFileUpload} />
+          </Button>
+          {form.CertificateUrl && <a href={form.CertificateUrl} target="_blank" rel="noopener noreferrer">View Certificate</a>}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="contained" onClick={handleSubmit}>
+          {employee ? 'Update' : 'Save'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

@@ -4,8 +4,8 @@
   font-weight: 400;
 
   color-scheme: light rgb(242, 143, 159);
-  color: rgba(246, 130, 130, 0.87);
-  background-color: #ed7e7e;
+  color: rgba(225, 126, 126, 0.87);
+  background-color: #c11c1c;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,7 +28,7 @@ body {
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
-  color:baby pink;
+  color:baby rgb(247, 137, 156);
 }
 
 h1 {
@@ -48,7 +48,7 @@ button {
   transition: border-color 0.25s;
 }
 body {
-  background-color: rgb(183, 40, 64);
+  background-color: rgb(163, 30, 52);
   margin: 0;
   font-family: 'Roboto', sans-serif;
 }
@@ -69,6 +69,6 @@ button:focus-visible {
     color: #747bff;
   }
   button {
-    background-color: #f6c2c2;
+    background-color: #983d3d;
   }
 }
